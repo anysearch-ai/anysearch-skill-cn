@@ -11,7 +11,7 @@ printed.
 Required:
     CDN_PUBLIC_BASE_URL   default https://cdn.cn.anysearch.com/anysearch-skill
     CDN_OBJECT_PREFIX     default anysearch-skill/
-    AWS_S3_BUCKET, AWS_S3_REGION (default us-west-2), AWS_S3_ENDPOINT (optional)
+    AWS_S3_BUCKET, AWS_S3_REGION (required), AWS_S3_ENDPOINT (optional)
     AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, or an OIDC session
 
 Usage:
@@ -90,7 +90,7 @@ class S3Target:
             endpoint = f"https://{endpoint}"
         self.client = boto3.client(
             "s3",
-            region_name=config("AWS_S3_REGION", "us-west-2"),
+            region_name=config("AWS_S3_REGION", required=True),
             endpoint_url=endpoint or None,
             config=Config(signature_version="s3v4", retries={"max_attempts": 3}),
         )

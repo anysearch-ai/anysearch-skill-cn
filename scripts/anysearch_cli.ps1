@@ -581,7 +581,7 @@ function Invoke-BatchSearch {
 $SKILL_DIR = Split-Path -Parent $SCRIPT_DIR
 $UPDATE_DEFAULT_REPO = "anysearch-ai/anysearch-skill-cn"
 $UPDATE_BACKUP_DIR = ".update-backup"
-$UPDATE_PROTECTED_FILES = @(".env", "runtime.conf", ".update-state.json")
+$UPDATE_PROTECTED_FILES = @(".env", "runtime.conf")
 $UPDATE_PROTECTED_DIRS = @(".git", ".update-backup", "__pycache__", ".idea")
 $UPDATE_EXIT_AVAILABLE = 5
 

@@ -448,7 +448,7 @@ async function cmdBatchSearch(opts) {
 const SKILL_DIR = path.resolve(__dirname, "..");
 const UPDATE_DEFAULT_REPO = "anysearch-ai/anysearch-skill-cn";
 const UPDATE_BACKUP_DIR = ".update-backup";
-const UPDATE_PROTECTED_FILES = new Set([".env", "runtime.conf", ".update-state.json"]);
+const UPDATE_PROTECTED_FILES = new Set([".env", "runtime.conf"]);
 const UPDATE_PROTECTED_DIRS = new Set([".git", ".update-backup", "__pycache__", ".idea"]);
 const UPDATE_EXIT_AVAILABLE = 5;
 

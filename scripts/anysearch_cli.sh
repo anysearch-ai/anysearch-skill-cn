@@ -678,7 +678,7 @@ _update_sha256() {
 
 _update_is_protected() {
   case "$1" in
-    .env|runtime.conf|.update-state.json) return 0 ;;
+    .env|runtime.conf) return 0 ;;
     .git/*|.update-backup/*|.idea/*) return 0 ;;
     __pycache__/*|*/__pycache__/*) return 0 ;;
   esac
