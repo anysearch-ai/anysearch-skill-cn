@@ -525,7 +525,7 @@ def cmd_batch_search(args):
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_UPDATE_REPO = "anysearch-ai/anysearch-skill-cn"
 UPDATE_BACKUP_DIR = ".update-backup"
-UPDATE_PROTECTED_FILES = {".env", "runtime.conf", ".update-state.json"}
+UPDATE_PROTECTED_FILES = {".env", "runtime.conf"}
 UPDATE_PROTECTED_DIRS = {".git", ".update-backup", "__pycache__", ".idea"}
 UPDATE_EXIT_AVAILABLE = 5
 

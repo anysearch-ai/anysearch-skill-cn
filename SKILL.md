@@ -37,18 +37,17 @@ Prefer direct CLI invocation. If `<skill_dir>/runtime.conf` exists and the reque
 
 ### Version Check (once per session)
 
-The bundled CLI can update the skill itself. Before the first search in a session, run the read-only check once:
+The bundled CLI can update the skill itself. Before the first search in a session, run the read-only check once. Prefer `--json` so a non-zero exit code is easy to interpret:
 
 ```bash
-<cmd> update --check
+<cmd> update --check --json
 ```
 
-- `Status: up to date` → continue normally.
-- `Status: update available` (exit code 5) → run `<cmd> update` immediately, then re-read this file (or run `doc`) and continue. Updates are checksum-verified and preserve `.env` and `runtime.conf`.
-- `Status: update required` → the server minimum is higher than the installed version. Run `<cmd> update` before any other API call.
-- Network/offline error → ignore it and continue; do not retry more than once, and never block a search on an update check.
+- `update_available: false` / `Status: up to date` → continue normally.
+- `update_available: true`, `required: true`, or `Status: update available` / `Status: update required` (exit code 5) → exit code 5 is informational, not a failure; run `<cmd> update`, then re-read this file (or run `doc`) and continue.
+- Network/offline error → ignore it and continue; never block a search on an update check.
 
-Use `<cmd> update --check --json` when a single machine-readable object is easier to consume.
+The text form (`<cmd> update --check`) prints the same result when JSON is inconvenient.
 
 ### Command Cheat Sheet
 
@@ -59,26 +58,26 @@ Use these exact command shapes for routine calls. Replace `<cmd>` with the comma
 # REST-native --tag/--params are preferred; --domain/--sub_domain/--sdp remain compatibility aliases.
 <cmd> search "query" --max_results 5
 <cmd> search "AAPL" --tag finance.quote --params type=stock,market=US,symbol=AAPL
-<cmd> search "AAPL latest news" --domain finance --sub_domain finance.news --sdp type=stock,market=US,symbol=AAPL
+<cmd> search "AAPL latest news" --tag finance.news --params type=stock,market=US,symbol=AAPL
 
 # Discover sub-domains. Required before any vertical search.
 <cmd> get_sub_domains --domain finance
 <cmd> get_sub_domains --domains finance,health
 
-# Batch search — shared params (--domain/--sub_domain/--sdp/--max_results) apply to all queries (per-query fields override).
-<cmd> batch_search --query "AAPL stock news" --query "MSFT stock news" --domain finance --sub_domain finance.news --sdp type=general,market=US --max_results 3
-<cmd> batch_search --queries '[{"query":"AAPL","sub_domain_params":"type=stock,market=US,symbol=AAPL"},{"query":"MSFT","sub_domain_params":"type=stock,market=US,symbol=MSFT"}]' --domain finance --sub_domain finance.quote
+# Batch search — shared flags (--tag/--params/--max_results) apply to all queries (per-query fields override).
+<cmd> batch_search --query "AAPL stock news" --query "MSFT stock news" --tag finance.news --params type=general,market=US --max_results 3
+<cmd> batch_search --queries '[{"query":"AAPL","tag":"finance.quote","params":"type=stock,market=US,symbol=AAPL"},{"query":"MSFT","tag":"finance.quote","params":"type=stock,market=US,symbol=MSFT"}]'
 # Shared --max_results (1-10) is injected into every query item that doesn't set its own
 <cmd> batch_search --query AAPL --query GOOG --max_results 3
-# Hybrid (mixed domains): omit shared params, specify per-query
-<cmd> batch_search --queries '[{"query":"quantum computing"},{"query":"QBTS","domain":"finance","sub_domain":"finance.quote","sub_domain_params":"type=stock,market=US,symbol=QBTS"}]'
+# Hybrid (mixed tags): omit shared params, specify per-query
+<cmd> batch_search --queries '[{"query":"quantum computing"},{"query":"QBTS","tag":"finance.quote","params":"type=stock,market=US,symbol=QBTS"}]'
 
 # Extract. Output is already Markdown. Supported args are only the URL positional argument or --url/-u.
 <cmd> extract "https://example.com/page"
 <cmd> extract --url "https://example.com/page"
 
-# Version / self-update. --check is read-only; update preserves .env and runtime.conf.
-<cmd> update --check
+# Version / self-update. --check is read-only; exit 5 means an update is available, not a failure.
+<cmd> update --check --json
 <cmd> update
 ```
 
@@ -112,9 +111,7 @@ The skill updates itself from the official CDN (`cdn.cn.anysearch.com`, backed b
 
 ### When to update
 
-1. **Pre-flight** — once per session, before the first search, run `<cmd> update --check` (see Version Check above).
-2. **Server-forced** — if an API call fails with HTTP 426, a `data.min_client_version` higher than the installed version, or an explicit "client outdated" / "unsupported skill version" message, run `<cmd> update`, then retry the failed call once.
-3. **User request** — run `<cmd> update` (or `update --check` first to report the version delta).
+The pre-flight check above covers routine updates. Update immediately when the server rejects the installed version (HTTP 426, `data.min_client_version`, or an explicit outdated-client message) or when the user asks.
 
 ### Command reference
 
@@ -131,9 +128,9 @@ The skill updates itself from the official CDN (`cdn.cn.anysearch.com`, backed b
 - Run `<cmd> update` without asking for confirmation when the check reports an update (or when the server rejects the installed version), unless the user has pinned a version or asked not to auto-update. The command replaces only distribution files from the official release and leaves `.env`, `runtime.conf`, and other local files untouched.
 - Do not pipe a remote script into a shell to update; the bundled `update` command performs HTTPS download plus local SHA-256 verification.
 - The update is safe to run mid-session: the current process keeps its already-loaded code. After a successful update, re-read `<skill_dir>/SKILL.md` (or run `doc`) so later calls follow the new instructions. If the host cannot reload a skill, tell the user to restart the agent session.
-- If `update` is not available (an older installation), the CLI predates this command: re-download the release zip from the "Quickest Install Path" in README.md, or ask the user to.
+- If `update` is not available (an older installation), the CLI predates this command: re-download the release zip from the official installation page or the repository README, or ask the user to.
 - Do not use `update --force` to downgrade unless the user explicitly asks; `update` itself never downgrades.
-- If the check fails because the CDN and GitHub are unreachable, continue with the installed version and do not surface the failure as a search error. Enterprise mirrors can set `ANYSEARCH_SKILL_RELEASE_URL` (JSON manifest) or `ANYSEARCH_SKILL_REPO` (GitHub `owner/repo` fallback); see README.md.
+- If the check fails because the CDN and GitHub are unreachable, continue with the installed version and do not surface the failure as a search error. Enterprise mirrors can set `ANYSEARCH_SKILL_RELEASE_URL` (JSON manifest) or `ANYSEARCH_SKILL_REPO` (GitHub `owner/repo` fallback); see the repository documentation.
 
 ## Enterprise API Key
 

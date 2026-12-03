@@ -22,13 +22,7 @@ Exit codes:
 
 ## Distribution channels
 
-`cdn.cn.anysearch.com` is served by AWS CloudFront in front of one S3 bucket:
-
-| CDN | Origin | Bucket | Region | Prefix |
-|-----|--------|--------|--------|--------|
-| `cdn.cn.anysearch.com` | AWS CloudFront | `anysearch-content` | `us-west-2` | `anysearch-skill/` |
-
-S3 endpoints: `s3.us-west-2.amazonaws.com` / origin `anysearch-content.s3.us-west-2.amazonaws.com`.
+`cdn.cn.anysearch.com` is served by the official CDN in front of an object-storage origin. The concrete bucket, region, endpoint, and distribution IDs are configured in the `cdn-production` Environment and documented in the internal runbook; they are intentionally not published here.
 
 Object layout under `https://cdn.cn.anysearch.com/anysearch-skill/`:
 
@@ -89,7 +83,7 @@ Configure CloudFront to honor the origin `Cache-Control` headers (or invalidate 
 | `AWS_S3_BUCKET`, `AWS_S3_REGION`, `AWS_S3_ENDPOINT` | variable | S3 target |
 | `AWS_OIDC` | variable | `true` uses OIDC; otherwise static AWS keys |
 
-Use a dedicated upload-only identity: `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::anysearch-content/anysearch-skill/*`. Do not grant bucket-wide delete or ACL permissions. Rotate credentials on personnel changes and review the environment's deployment history. Restrict the AWS OIDC role trust policy to the subject `repo:anysearch-ai/anysearch-skill-cn:environment:cdn-production` (optionally also `ref:refs/tags/v*`).
+Use a dedicated upload-only identity: `s3:PutObject` and `s3:GetObject` on the release prefix in the bucket configured by `AWS_S3_BUCKET`. Do not grant bucket-wide delete or ACL permissions. Rotate credentials on personnel changes and review the environment's deployment history. Restrict the AWS OIDC role trust policy to this repository and the `cdn-production` Environment (the exact subject is maintained in the internal runbook).
 
 Set the secrets without putting values in shell history or chat:
 
@@ -116,15 +110,15 @@ After installation, the same checksum verification runs against the installed di
 ## Installation
 
 - Replace distribution files only. Never delete files that are absent from the archive.
-- Never overwrite `.env`, `runtime.conf`, `.update-state.json`, or anything under `.git/`, `.update-backup/`, `__pycache__/`, `.idea/`.
+- Never overwrite `.env`, `runtime.conf`, or anything under `.git/`, `.update-backup/`, `__pycache__/`, `.idea/`.
 - Back up every file that will be replaced to `<skill_dir>/.update-backup/<from>-to-<to>-<timestamp>/`; keep the two most recent backups.
 - Write each file through a temporary sibling and rename it into place where the platform allows it.
 - Refuse to downgrade unless `--version` or `--force` is given.
 
 ## Agent behavior (SKILL.md)
 
-- Run `update --check` once per session before the first search.
-- On exit code 5 / `update available` / `update required`, run `update` immediately and re-read `SKILL.md` (or run `doc`).
+- Run `update --check --json` once per session before the first search.
+- On exit code 5 / `update_available: true` / `required: true`, run `update` immediately and re-read `SKILL.md` (or run `doc`). Exit code 5 is informational, not a failure.
 - On HTTP 426 or `data.min_client_version` above the installed version, run `update` and retry the failed call once.
 - Ignore offline check failures; never block a search on an update check.
 
@@ -139,10 +133,10 @@ After installation, the same checksum verification runs against the installed di
 - A release with a corrupted `SHA256SUMS.txt` exits non-zero and leaves the install untouched.
 - The generated `SKILL_MANIFEST_URL` is present in all four CLIs.
 
-CI also runs `build_release.py` and `publish_cdn.py --dry-run` on every push/PR, so the release tooling is exercised without credentials or network. The release workflow performs the real dual-origin upload.
+CI also runs `build_release.py` and `publish_cdn.py --dry-run` on every push/PR, so the release tooling is exercised without credentials or network. The release workflow performs the real upload to the CDN's single S3 origin.
 
-CI runs the suite on Ubuntu (Python, Node.js, Bash) and Windows (Python, Node.js, PowerShell).
+CI runs the suite on `ubuntu-latest`; `test_cli.py` exercises every runtime available on the runner (Python, Node.js, Bash, and PowerShell via `pwsh`).
 
 ## References
 
-The design follows the common self-update pattern used by agent-first CLIs: content-verified release download, verify-then-swap, explicit `--check` exit code, and no silent auto-update. Compare: `npx skills update` (lockfile + content hash), `gh extension upgrade` (release asset + checksum), Claude Code plugin marketplaces (versioned manifest + explicit update), and `cli-update-spec` (verify-then-swap convention).
+The design follows the common self-update pattern used by agent-first CLIs: content-verified release download, verify-then-swap, an explicit `--check` exit code, and agent-initiated updates. Compare: `npx skills update` (lockfile + content hash), `gh extension upgrade` (release asset + checksum), Claude Code plugin marketplaces (versioned manifest + explicit update), and `cli-update-spec` (verify-then-swap convention).

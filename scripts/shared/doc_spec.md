@@ -54,7 +54,7 @@ The CLI sends one independent `POST /v1/search` per item with at most five in fl
 | --max_results, -m | int | no | Shared max results (1-10) injected into all query items (item's own max_results takes precedence) |
 
 Each query object supports: query (required), tag, params, zone, language, max_results, plus compatibility aliases domain, sub_domain, sub_domain_params.
-Shared --domain/--sub_domain/--sdp/--max_results are injected into items that lack their own values; per-item fields always take precedence.
+Shared --tag/--params/--max_results are injected into items that lack their own values; per-item fields always take precedence.
 
 ### 4. extract — Fetch full page content as Markdown
 
@@ -97,11 +97,11 @@ EVERYTHING that is NOT pure encyclopedia. Structured data, domain-specific topic
 specialized info, real-time data, locations, or ANY ambiguity.
 
 Step 1: {{LANG_INVOKE}} get_sub_domains --domains domain1,domain2,...
-Step 2: {{LANG_INVOKE}} search "query" --domain X --sub_domain Y [--sdp key=value]
+Step 2: {{LANG_INVOKE}} search "query" --tag X.Y [--params key=value]
 Step 3 (optional): {{LANG_INVOKE}} extract "url"
 
 **CRITICAL: When UNSURE, use hybrid via batch_search:**
-{{LANG_INVOKE}} batch_search --queries '[{"query":"..."},{"query":"...","domain":"X","sub_domain":"Y","sub_domain_params":"key=val"}]'
+{{LANG_INVOKE}} batch_search --queries '[{"query":"..."},{"query":"...","tag":"X.Y","params":"key=val"}]'
 This fires 1 general query + N vertical queries in parallel. Coverage beats guessing.
 
 **Multi-domain intersection:** When a SINGLE topic crosses multiple domains,
@@ -128,12 +128,12 @@ User query
 Before performing vertical search, you MUST call get_sub_domains for the target domain
 and strictly obey the returned semantic constraints:
 
-1. **params**: Parameters for the sub_domain. get_sub_domains output marks each param
-   as `(required)` or not. You MUST pass ALL required params via `--sdp`,
+1. **params**: Parameters for the tag. get_sub_domains output marks each param
+   as `(required)` or not. You MUST pass ALL required params via `--params`,
    even if they have no meaningful value — use the key with an empty value:
-   `--sdp param1=value,param2=`.
+   `--params param1=value,param2=`.
    Optional params can be omitted if not needed. JSON format also accepted:
-   `--sdp '{"param1":"value","param2":""}'`.
+   `--params '{"param1":"value","param2":""}'`.
 
 2. **sub_domain selection**: Match the user's intent to the best sub_domain description.
    Example: for "AAPL earnings report", prefer finance.quote (type=stock) over finance.news.
@@ -160,16 +160,16 @@ Step 1: Discover available sub_domains for finance:
 {{LANG_INVOKE}} get_sub_domains --domain finance
 ```
 
-Step 2: Search with the correct sub_domain and required params (use empty value for inapplicable ones):
+Step 2: Search with the correct tag and required params (use empty value for inapplicable ones):
 
 ```bash
-{{LANG_INVOKE}} search "AAPL" --domain finance --sub_domain finance.quote --sdp type=stock,market=US,symbol=AAPL --max_results 5
+{{LANG_INVOKE}} search "AAPL" --tag finance.quote --params type=stock,market=US,symbol=AAPL --max_results 5
 ```
 
 If a param is marked `(required)` but has no meaningful value, pass it with empty value:
 
 ```bash
-{{LANG_INVOKE}} search "US technology sector performance" --domain finance --sub_domain finance.quote --sdp type=stock,market=US,operation=group_performance,symbol= --max_results 5
+{{LANG_INVOKE}} search "US technology sector performance" --tag finance.quote --params type=stock,market=US,operation=group_performance,symbol= --max_results 5
 ```
 
 ### Scenario 3: Vertical search — academic paper lookup
@@ -180,10 +180,10 @@ Step 1: Discover sub_domains for academic:
 {{LANG_INVOKE}} get_sub_domains --domain academic
 ```
 
-Step 2: Search with the correct sub_domain:
+Step 2: Search with the correct tag:
 
 ```bash
-{{LANG_INVOKE}} search "transformer attention mechanism" --domain academic --sub_domain academic.paper --max_results 3
+{{LANG_INVOKE}} search "transformer attention mechanism" --tag academic.paper --max_results 3
 ```
 
 ### Scenario 4: Vertical search — legal document or case
@@ -193,33 +193,33 @@ Step 2: Search with the correct sub_domain:
 ```
 
 ```bash
-{{LANG_INVOKE}} search "contract dispute damages" --domain legal --sub_domain legal.judicial --max_results 5
+{{LANG_INVOKE}} search "contract dispute damages" --tag legal.judicial --max_results 5
 ```
 
 ### Scenario 5: Vertical search — code documentation
 
 ```bash
-{{LANG_INVOKE}} search "how to use hooks" --domain code --sub_domain code.doc --sdp library=react --max_results 5
+{{LANG_INVOKE}} search "how to use hooks" --tag code.doc --params library=react --max_results 5
 ```
 
 ### Scenario 6: Batch search — multiple independent queries in one call
 
-CLI shorthand with a shared domain (`--query` repeatable):
+CLI shorthand with a shared tag (`--query` repeatable):
 
 ```bash
-{{LANG_INVOKE}} batch_search --query "transformer attention mechanism" --query "diffusion models" --query "reinforcement learning" --domain academic --sub_domain academic.paper --max_results 3
+{{LANG_INVOKE}} batch_search --query "transformer attention mechanism" --query "diffusion models" --query "reinforcement learning" --tag academic.paper --max_results 3
 ```
 
-With per-item sub_domain_params as key=value strings:
+With per-item params as key=value strings:
 
 ```bash
-{{LANG_INVOKE}} batch_search --queries '[{"query":"AAPL","sub_domain_params":"type=stock,market=US,symbol=AAPL"},{"query":"MSFT","sub_domain_params":"type=stock,market=US,symbol=MSFT"}]' --domain finance --sub_domain finance.quote
+{{LANG_INVOKE}} batch_search --queries '[{"query":"AAPL","tag":"finance.quote","params":"type=stock,market=US,symbol=AAPL"},{"query":"MSFT","tag":"finance.quote","params":"type=stock,market=US,symbol=MSFT"}]'
 ```
 
-Hybrid (mixed domains — no shared params, specify per-query):
+Hybrid (mixed tags — no shared params, specify per-query):
 
 ```bash
-{{LANG_INVOKE}} batch_search --queries '[{"query":"quantum computing"},{"query":"QBTS","domain":"finance","sub_domain":"finance.quote","sub_domain_params":"type=stock,market=US,symbol=QBTS"}]'
+{{LANG_INVOKE}} batch_search --queries '[{"query":"quantum computing"},{"query":"QBTS","tag":"finance.quote","params":"type=stock,market=US,symbol=QBTS"}]'
 ```
 
 From a JSON file:

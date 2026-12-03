@@ -31,14 +31,22 @@ CONSTANTS = SCRIPTS / "shared" / "constants.json"
 SEMVER = r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 
-# Keep the release close to what a user needs. CI config, local state, and
-# build output stay out of the archive.
-EXCLUDED_TOP_LEVEL = {
-    ".git", ".github", ".agents", ".omo", ".codegraph", "_codegraph",
-    ".update-backup", "dist", "__pycache__", ".idea",
-}
-EXCLUDED_FILES = {".env", "runtime.conf", ".update-state.json"}
-EXCLUDED_ANYWHERE = {"__pycache__", ".idea", ".update-backup", "*.pyc"}
+# Only files an installed skill needs at runtime, plus legal/config files.
+# Maintainer tools, docs, examples, CI config, and READMEs stay out of the zip.
+RUNTIME_FILES = (
+    "SKILL.md",
+    "SHA256SUMS.txt",
+    "requirements.txt",
+    ".env.example",
+    "LICENSE",
+    "NOTICE",
+    "scripts/anysearch_cli.py",
+    "scripts/anysearch_cli.js",
+    "scripts/anysearch_cli.ps1",
+    "scripts/anysearch_cli.sh",
+    "scripts/shared/constants.json",
+    "scripts/shared/doc_spec.md",
+)
 
 
 def fail(message):
@@ -94,19 +102,13 @@ def verify_checksums(root):
 
 
 def copy_distribution(staging_root):
-    for entry in sorted(ROOT.iterdir(), key=lambda item: item.name):
-        name = entry.name
-        if name in EXCLUDED_TOP_LEVEL or name in EXCLUDED_FILES:
-            continue
-        destination = staging_root / name
-        if entry.is_dir():
-            shutil.copytree(
-                entry,
-                destination,
-                ignore=shutil.ignore_patterns(*EXCLUDED_ANYWHERE),
-            )
-        else:
-            shutil.copy2(entry, destination)
+    for relative in RUNTIME_FILES:
+        source = ROOT / relative
+        if not source.is_file():
+            fail(f"missing runtime file: {relative}")
+        destination = staging_root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
     if not (staging_root / "SKILL.md").is_file():
         fail("staging tree has no SKILL.md")
 
