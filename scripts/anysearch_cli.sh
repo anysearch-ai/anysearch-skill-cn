@@ -218,6 +218,7 @@ _format_search_response() {
       ($r | to_entries | map(
         "### \(.key + 1). \(.value.title // "(Untitled)")\n" +
         (if .value.url then "- **URL**: \(.value.url)\n" else "" end) +
+        (if ((.value.published_at // "") != "") then "- **Published**: \(.value.published_at)\n" else "" end) +
         (if (.value.content // .value.snippet) then "- \(.value.content // .value.snippet)\n" else "" end)
       ) | join("\n"))
     end'

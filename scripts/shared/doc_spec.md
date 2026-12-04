@@ -28,6 +28,8 @@ Two modes: general (omit --tag/--domain) and vertical (`--tag`, or compatibility
 | --language | string | no | Preferred result language, e.g. `zh-CN` or `en` |
 | --max_results, -m | int | no | 1-10, default 10 |
 
+Each result may include an optional `published_at` field (string): the upstream publication time. It may be an absolute timestamp or a relative value such as `3 hours ago`, and is omitted when unavailable.
+
 ### 2. get_sub_domains — Query vertical domain directory
 MUST be called before vertical search to discover available sub_domains and their required parameters.
 

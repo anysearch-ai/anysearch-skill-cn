@@ -204,6 +204,7 @@ class Handler(BaseHTTPRequestHandler):
                                 {
                                     "title": f"Result {query}",
                                     "url": f"https://example.com/{query}",
+                                    "published_at": "2025-03-14T09:30:00Z",
                                     "content": f"Content {query}",
                                 }
                             ],
@@ -437,6 +438,7 @@ def test_runtime(name, command, base_url):
         base_url,
     )
     require(result.returncode == 0 and "Result AAPL" in result.stdout, f"{name}: search failed", result)
+    require("**Published**: 2025-03-14T09:30:00Z" in result.stdout, f"{name}: published_at was not rendered", result)
     request = STATE.requests[-1]
     require(request["path"] == "/v1/search", f"{name}: wrong search path")
     require(request["body"].get("tag") == "finance.quote", f"{name}: sub_domain was not translated")
