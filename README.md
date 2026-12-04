@@ -49,7 +49,7 @@ curl -L -o anysearch-skill.zip https://cdn.cn.anysearch.com/anysearch-skill/anys
 unzip anysearch-skill.zip
 
 # 2. Place it in the agent skill directory (OpenCode shown here)
-mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch
+mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch-cn
 
 # 3. Local self-test (use whichever runtime is available)
 python3 <skill_dir>/scripts/anysearch_cli.py doc
@@ -66,7 +66,7 @@ The "Quickest Install Path" above is the recommended default; this section keeps
 
 ### For AI Agents
 
-If your agent platform supports a skill marketplace/store, search for **anysearch** and install from there. Otherwise, follow the official download doc:
+If your agent platform supports a skill marketplace/store, search for **anysearch-cn** and install from there. Otherwise, follow the official download doc:
 
 Official doc: https://www.cn.anysearch.com/docs/skill-install/skill-download
 
@@ -86,17 +86,17 @@ curl -L -o anysearch-skill.zip https://cdn.cn.anysearch.com/anysearch-skill/anys
 # Unzip — creates a directory named anysearch-skill-<ref>, e.g. anysearch-skill-4.0.0
 unzip anysearch-skill.zip
 
-# Move it to your agent's skill directory, renaming it to "anysearch".
+# Move it to your agent's skill directory, renaming it to "anysearch-cn".
 # Adjust the source directory name to match the ref you downloaded.
-# Claude Code:     mv anysearch-skill-4.0.0 ~/.claude/skills/anysearch
-# OpenCode:        mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch
-# Cursor/Windsurf: mv anysearch-skill-4.0.0 <project>/.skills/anysearch
-# Generic:         mv anysearch-skill-4.0.0 <your_agent_skill_dir>/anysearch
-# Shared agents:   mv anysearch-skill-4.0.0 ~/.agents/skills/anysearch
-# OpenClaw:        openclaw skills install anysearch   # directory is ~/.openclaw/skills/anysearch
+# Claude Code:     mv anysearch-skill-4.0.0 ~/.claude/skills/anysearch-cn
+# OpenCode:        mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch-cn
+# Cursor/Windsurf: mv anysearch-skill-4.0.0 <project>/.skills/anysearch-cn
+# Generic:         mv anysearch-skill-4.0.0 <your_agent_skill_dir>/anysearch-cn
+# Shared agents:   mv anysearch-skill-4.0.0 ~/.agents/skills/anysearch-cn
+# OpenClaw:        openclaw skills install anysearch-cn   # directory is ~/.openclaw/skills/anysearch-cn
 ```
 
-> Note: the official doc uses `~/.opencode/skills/anysearch`; some OpenCode installs also use `~/.config/opencode/skills/anysearch`. Use whichever skill directory actually takes effect on your machine.
+> Note: the official doc uses `~/.opencode/skills/anysearch`; this CN package installs as `~/.opencode/skills/anysearch-cn` to avoid clashing with the overseas skill. Some OpenCode installs use `~/.config/opencode/skills/`; use whichever skill directory actually takes effect on your machine.
 
 `~/.agents/skills/` is a useful shared install location when multiple AI tools read from the same skill directory, including Codex, Cursor, and other personal agent skills.
 
@@ -1223,7 +1223,7 @@ Format and extraction limits:
 ## File Structure
 
 ```
-anysearch/                       # renamed from anysearch-skill on install (see above)
+anysearch-cn/                    # renamed from anysearch-skill on install (see above)
 ├── .env.example                 # Enterprise API key template
 ├── .gitattributes               # forces LF for .sh
 ├── .gitignore                   # ignores .env / runtime.conf / __pycache__ / .idea
