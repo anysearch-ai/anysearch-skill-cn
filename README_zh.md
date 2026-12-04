@@ -49,7 +49,7 @@ curl -L -o anysearch-skill.zip https://cdn.cn.anysearch.com/anysearch-skill/anys
 unzip anysearch-skill.zip
 
 # 2. 放入智能体 skill 目录（以 OpenCode 为例）
-mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch
+mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch-cn
 
 # 3. 本地自检（任选一个可用运行时）
 python3 <skill_dir>/scripts/anysearch_cli.py doc
@@ -66,7 +66,7 @@ python3 <skill_dir>/scripts/anysearch_cli.py search "hello world" --max_results 
 
 ### 面向 AI 智能体
 
-如果你的智能体平台支持 skill 市场/商店，直接搜索 **anysearch** 并从中安装即可。否则按官方下载文档安装：
+如果你的智能体平台支持 skill 市场/商店，直接搜索 **anysearch-cn** 并从中安装即可。否则按官方下载文档安装：
 
 官方文档：https://www.cn.anysearch.com/docs/skill-install/skill-download
 
@@ -84,17 +84,17 @@ curl -L -o anysearch-skill.zip https://cdn.cn.anysearch.com/anysearch-skill/anys
 # 解压 —— 会生成一个名为 anysearch-skill-<ref> 的目录，例如 anysearch-skill-4.0.0
 unzip anysearch-skill.zip
 
-# 将其移动到智能体的 skill 目录，并重命名为 "anysearch"。
+# 将其移动到智能体的 skill 目录，并重命名为 "anysearch-cn"。
 # 请根据你下载的 ref 调整源目录名。
-# Claude Code:     mv anysearch-skill-4.0.0 ~/.claude/skills/anysearch
-# OpenCode:        mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch
-# Cursor/Windsurf: mv anysearch-skill-4.0.0 <project>/.skills/anysearch
-# 通用:            mv anysearch-skill-4.0.0 <your_agent_skill_dir>/anysearch
-# 共享智能体:      mv anysearch-skill-4.0.0 ~/.agents/skills/anysearch
-# OpenClaw:        openclaw skills install anysearch   # 目录为 ~/.openclaw/skills/anysearch
+# Claude Code:     mv anysearch-skill-4.0.0 ~/.claude/skills/anysearch-cn
+# OpenCode:        mv anysearch-skill-4.0.0 ~/.opencode/skills/anysearch-cn
+# Cursor/Windsurf: mv anysearch-skill-4.0.0 <project>/.skills/anysearch-cn
+# 通用:            mv anysearch-skill-4.0.0 <your_agent_skill_dir>/anysearch-cn
+# 共享智能体:      mv anysearch-skill-4.0.0 ~/.agents/skills/anysearch-cn
+# OpenClaw:        openclaw skills install anysearch-cn   # 目录为 ~/.openclaw/skills/anysearch-cn
 ```
 
-> 注意：官方文档使用 `~/.opencode/skills/anysearch`；部分 OpenCode 安装也使用 `~/.config/opencode/skills/anysearch`。请以本机实际生效的 skill 目录为准。
+> 注意：官方文档使用 `~/.opencode/skills/anysearch`；本 CN 包安装为 `~/.opencode/skills/anysearch-cn`，以避免与海外版冲突。部分 OpenCode 安装也使用 `~/.config/opencode/skills/`，请以本机实际生效的 skill 目录为准。
 
 当多个 AI 工具从同一 skill 目录读取时，`~/.agents/skills/` 是一个很实用的共享安装位置，例如 Codex、Cursor 等个人智能体。
 
@@ -1221,7 +1221,7 @@ python3 <skill_dir>/scripts/anysearch_cli.py extract --url "https://example.com/
 ## 文件结构
 
 ```
-anysearch/                       # 安装时由 anysearch-skill 重命名而来（见上文）
+anysearch-cn/                    # 安装时由 anysearch-skill 重命名而来（见上文）
 ├── .env.example                 # 企业 API key 配置模板
 ├── .gitattributes               # 强制 .sh 使用 LF 换行
 ├── .gitignore                   # 忽略 .env / runtime.conf / __pycache__ / .idea

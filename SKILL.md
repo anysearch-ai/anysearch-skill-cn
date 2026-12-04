@@ -1,5 +1,5 @@
 ---
-name: anysearch
+name: anysearch-cn
 description: Real-time search engine supporting web search, vertical domain search, parallel batch search, and URL content extraction.
 version: 4.0.0
 authors:
