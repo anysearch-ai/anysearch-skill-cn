@@ -171,7 +171,7 @@ Step 2: Search with the correct tag and required params (use empty value for ina
 If a param is marked `(required)` but has no meaningful value, pass it with empty value:
 
 ```bash
-{{LANG_INVOKE}} search "US technology sector performance" --tag finance.quote --params type=stock,market=US,operation=group_performance,symbol= --max_results 5
+{{LANG_INVOKE}} search "US technology sector performance" --tag finance.quote --params type=stock,market=US,operation=group_performance --max_results 5
 ```
 
 ### Scenario 3: Vertical search — academic paper lookup
