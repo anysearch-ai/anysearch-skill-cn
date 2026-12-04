@@ -81,6 +81,8 @@ Use these exact command shapes for routine calls. Replace `<cmd>` with the comma
 <cmd> update
 ```
 
+Search results may include an optional `published_at` field with the upstream publication time. It can be an absolute timestamp or a relative value such as `3 hours ago`, and is omitted when unavailable.
+
 For `extract`:
 
 - Supported: HTML/XHTML, plain text, JSON, and Markdown.

@@ -132,6 +132,7 @@ function formatSearchResponse(envelope) {
   results.forEach((result, index) => {
     lines.push(`### ${index + 1}. ${result.title || "(Untitled)"}`);
     if (result.url) lines.push(`- **URL**: ${result.url}`);
+    if (result.published_at) lines.push(`- **Published**: ${result.published_at}`);
     const description = result.content || result.snippet;
     if (description) lines.push(`- ${description}`);
     lines.push("");

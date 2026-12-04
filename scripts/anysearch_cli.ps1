@@ -63,11 +63,21 @@ function New-ApiHttpClient {
     return $client
 }
 
+function ConvertFrom-JsonPreserveStrings {
+    param([string]$Text)
+    # PowerShell 7.2+ converts ISO 8601 strings to DateTime by default. API
+    # fields such as published_at are strings and must keep their wire format.
+    if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey("DateKind")) {
+        return ($Text | ConvertFrom-Json -DateKind String)
+    }
+    return ($Text | ConvertFrom-Json)
+}
+
 function ConvertFrom-ApiHttpResponse {
     param($Response)
     try {
         $rawJson = $Response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-        $body = ConvertTo-HashtableDeep ($rawJson | ConvertFrom-Json)
+        $body = ConvertTo-HashtableDeep (ConvertFrom-JsonPreserveStrings $rawJson)
     } catch {
         return @{ Ok = $false; Message = "Invalid JSON response (HTTP $([int]$Response.StatusCode)): $($rawJson.Substring(0, [Math]::Min(500, $rawJson.Length)))"; RequestId = ""; Data = $null }
     }
@@ -144,6 +154,7 @@ function Format-SearchResponse {
         $title = if ($item["title"]) { $item["title"] } else { "(Untitled)" }
         $lines.Add("### $($i + 1). $title")
         if ($item["url"]) { $lines.Add("- **URL**: $($item['url'])") }
+        if ($item["published_at"]) { $lines.Add("- **Published**: $($item['published_at'])") }
         $description = if ($item["content"]) { $item["content"] } else { $item["snippet"] }
         if ($description) { $lines.Add("- $description") }
         $lines.Add("")
