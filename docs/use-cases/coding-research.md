@@ -44,14 +44,14 @@ The query carries the version and is restricted to the official domain `modelcon
 
 ---
 
-（正文节选，已截断，返回约 54KB Markdown）
+(body excerpt, truncated; ~54KB Markdown returned)
 To discover available tools, clients send a `tools/list` request.
 
 Servers that declare the `tools` capability **MUST** respond to `tools/list` requests with the set of tools…
 
 Tools in MCP are designed to be **model-controlled**… the language model can discover and invoke tools automatically.
 
-`listChanged` 表示工具清单变化时服务器会发送通知（`notifications/tools/list_changed`）。
+`listChanged` indicates that the server will emit notifications (`notifications/tools/list_changed`) when the tool list changes.
 ````
 
 ```yaml
@@ -75,7 +75,7 @@ request_id: <request_id>
 
 ---
 
-（正文节选，已截断）MCP 是连接 AI 应用与外部系统的开放标准。
+(body excerpt, truncated) MCP is an open standard for connecting AI applications with external systems.
 ````
 
 ```yaml
@@ -105,7 +105,7 @@ request_id: <request_id>
     "protocolVersion": "2025-11-25",
     "capabilities": { "tools": {} },
     "serverInfo": { "name": "anysearch-mcp-server", "version": "1.0.0" },
-    "instructions": "（已截断）Anysearch is the search tool for AI agents. ..."
+    "instructions": "(truncated) Anysearch is the search tool for AI agents. ..."
   }
 }
 ````
@@ -142,6 +142,85 @@ The server negotiates `protocolVersion` to `2025-11-25` and declares the `tools`
 (`description` and `inputSchema` are excerpted; the actual response is authoritative.) The handshake discovered 5 tools, consistent with the spec's description that "the client sends `tools/list` and the server returns a tool set".
 
 This example covers `search` and `extract`, and completed a real `initialize` and `tools/list` handshake and tool discovery via an MCP client.
+
+<a id="framework-docs"></a>
+
+## Framework Official Documentation: React vs. Vue State Management
+
+**Question**: How do the official React and Vue docs explain "component state management"? How do you handle local state, cross-component sharing, and global state? Where are the original sources?
+
+### Query 1: React
+
+```json
+{
+  "query": "managing state useState useReducer context",
+  "domain": "code",
+  "sub_domain": "code.doc",
+  "sub_domain_params": { "library": "react" },
+  "max_results": 5
+}
+```
+
+- request_id: `1652884174b84d79a2b95aa6cb290867`, 5 results, 654ms
+- 2 official source files (same commit `2e6dca162985d438d7a834b339d89177cf0a92b9`):
+  - `useReducer` — `src/content/reference/react/useReducer.md`
+  - `scaling-up-with-reducer-and-context` — `src/content/learn/scaling-up-with-reducer-and-context.md`
+- The other 3 results are third-party notes/repositories and cannot be used as official evidence
+
+### Query 2: Vue
+
+```json
+{
+  "query": "state management ref reactive pinia",
+  "domain": "code",
+  "sub_domain": "code.doc",
+  "sub_domain_params": { "library": "vue" },
+  "max_results": 5
+}
+```
+
+- request_id: `b7b64bc2196a484c8f400af592bdabc1`, 5 results, 1813ms
+- 1 official source file (commit `f66b5825d64a722ea6abc6eaae9974aa09c0c109`):
+  - `State Management` — `src/guide/scaling-up/state-management.md`
+- The other 4 results are third-party articles/examples
+
+> This query found official docs and also returned third-party material. Verify each source when answering.
+
+### Official sources
+
+**React**
+
+- https://react.dev/learn/managing-state
+- https://react.dev/reference/react/useReducer
+- https://react.dev/learn/scaling-up-with-reducer-and-context
+
+**Vue**
+
+- https://vuejs.org/guide/scaling-up/state-management.html
+
+### Comparison
+
+| Dimension | React | Vue |
+|---|---|---|
+| Local state | `useState` | `ref` / `reactive` |
+| Update model | Immutable updates via setter | Mutate the reactive object directly (`count.value++`) |
+| Cross-component sharing | Lift to a common parent + props | Lift to a common parent + props / emits |
+| Complex state logic | `useReducer` | Composables / Pinia actions |
+| Avoid prop drilling | Context | `provide/inject` |
+| Global state | Common: Context + reducer / external state library | Common: global singleton / Pinia (Vuex maintenance mode) |
+
+### Direct answer
+
+- Both have local component state, lifting state, and cross-component sharing;
+- React uses setters for immutable updates, `useReducer` for complex logic, and Context across layers;
+- Vue mutates reactive objects directly, uses `provide/inject` across layers, and global singletons or Pinia at larger scale;
+- Global state is not a built-in store for either: React relies on Context + reducer or an external library, Vue on a singleton store or Pinia.
+
+### Raw records
+
+- React: `evidence/k05/K05_react_mcp_request.json`, `evidence/k05/K05_react_mcp_response.txt`
+- Vue: `evidence/k05/K05_vue_mcp_request.json`, `evidence/k05/K05_vue_mcp_response.txt`
+- Official source excerpt: `evidence/k05/K05_official_source_excerpt.md`
 
 ## Notes
 
